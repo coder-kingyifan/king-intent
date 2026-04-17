@@ -1,0 +1,96 @@
+# ============================================================
+# King-Intent 语音助手配置文件
+# ============================================================
+
+# 音频配置
+audio:
+  sample_rate: 16000
+  channels: 1
+  chunk_size: 480          # 30ms @ 16kHz (Porcupine/Sherpa要求)
+  input_device: null       # null=默认麦克风
+  output_device: null      # null=默认喇叭
+
+# 摄像头配置 (Intel RealSense D435)
+vision:
+  enabled: true
+  width: 640
+  height: 480
+  fps: 15
+  enable_depth: false      # 深度数据（按需开启）
+  auto_capture: true       # 唤醒后自动拍照
+  image_quality: 80        # JPEG质量
+  max_image_size: 512      # 最大边长（像素），超过缩放
+
+# 唤醒词配置
+wake_word:
+  engine: "sherpa_onnx"    # sherpa_onnx | porcupine | energy
+  # Sherpa-ONNX 配置
+  sherpa_onnx:
+    model_dir: "./models/wake_word"
+    keyword: "xiaofei"
+    sensitivity: 0.5
+  # Porcupine 配置 (备选)
+  porcupine:
+    access_key: ""
+    keyword_paths: []
+
+# 火山引擎 ASR 配置
+asr:
+  provider: "volcengine"
+  volcengine:
+    app_id: ""
+    token: ""
+    cluster: "volcengine_streaming_common"
+    language: "zh-CN"
+    streaming: true
+    interim_results: true
+
+# LLM 配置 - OpenAI兼容协议
+llm:
+  default_model: "model-a"
+  routing:
+    - name: "model-a"
+      description: "通用对话模型"
+      endpoint: "http://localhost:11434/v1"
+      api_key: "ollama"
+      model: "qwen2:7b"
+      system_prompt: "你是一个智能语音助手，回答要简洁，尽量用一两句话回答。"
+      vision: false
+      keywords: []
+    - name: "model-vision"
+      description: "视觉理解模型"
+      endpoint: "http://localhost:11434/v1"
+      api_key: "ollama"
+      model: "llava:7b"
+      system_prompt: "你是一个能看到画面的智能语音助手。根据用户的问题和看到的画面来回答，回答要简洁。"
+      vision: true
+      keywords: ["看", "看到", "这是什么", "前面", "画面", "图像", "摄像头"]
+    - name: "model-b"
+      description: "专业知识模型"
+      endpoint: "http://localhost:11434/v1"
+      api_key: "ollama"
+      model: "qwen2:7b"
+      system_prompt: "你是一个专业技术助手，提供详细的技术解答。"
+      vision: false
+      keywords: ["代码", "编程", "技术", "开发", "bug", "算法", "数据库"]
+  max_tokens: 256
+  temperature: 0.7
+  stream: true
+
+# 火山引擎 TTS 配置
+tts:
+  provider: "volcengine"
+  volcengine:
+    app_id: ""
+    access_token: ""
+    speaker_id: "zh_female_tianmeixiaoyuan"
+    speed: 1.0
+    volume: 1.0
+    pitch: 1.0
+    sample_rate: 24000
+    streaming: true
+
+# 日志配置
+logging:
+  level: "INFO"
+  file: "./logs/king-intent.log"

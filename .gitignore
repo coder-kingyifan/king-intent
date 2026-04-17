@@ -1,0 +1,31 @@
+# 忽略编译产物
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# 环境和密钥
+.env
+*.key
+*.pem
+
+# 日志
+logs/
+
+# 模型文件（太大，不提交）
+models/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 虚拟环境
+venv/
+.venv/
